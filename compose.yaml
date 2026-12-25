@@ -1,0 +1,52 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: appgestion-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: test_db
+      MYSQL_USER: devops_app
+      MYSQL_PASSWORD: DevopsApp2026!
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    networks:
+      - appgestion-net
+
+  backend:
+    image: appgestion-backend:dev
+    build: ./backend
+    container_name: appgestion-backend
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/test_db?createDatabaseIfNotExist=true
+      SPRING_DATASOURCE_USERNAME: devops_app
+      SPRING_DATASOURCE_PASSWORD: DevopsApp2026!
+    depends_on:
+      mysql:
+        condition: service_healthy
+    ports:
+      - "8084:8080"
+    networks:
+      - appgestion-net
+
+  frontend:
+    image: appgestion-frontend:dev
+    build: ./frontend
+    container_name: appgestion-frontend
+    depends_on:
+      - backend
+    ports:
+      - "4200:80"
+    networks:
+      - appgestion-net
+
+volumes:
+  mysql-data:
+
+networks:
+  appgestion-net:
+    driver: bridge
