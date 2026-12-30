@@ -7,6 +7,8 @@ services:
       MYSQL_DATABASE: test_db
       MYSQL_USER: devops_app
       MYSQL_PASSWORD: DevopsApp2026!
+    ports:
+      - "3306:3306"
     volumes:
       - mysql-data:/var/lib/mysql
     healthcheck:
